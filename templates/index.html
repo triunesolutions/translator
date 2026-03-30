@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HVAC PDF Translator - French to English</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+            border-bottom: 2px solid #2563eb;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #60a5fa;
+        }
+        .header .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .logo {
+            width: 48px; height: 48px;
+            background: #2563eb;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        .card h2 {
+            color: #60a5fa;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        .upload-zone {
+            border: 2px dashed #475569;
+            border-radius: 12px;
+            padding: 48px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #0f172a;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #2563eb;
+            background: #1e293b;
+        }
+        .upload-zone .icon { font-size: 48px; margin-bottom: 16px; }
+        .upload-zone p { color: #94a3b8; margin: 8px 0; }
+        .upload-zone .filename {
+            color: #34d399;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 12px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .option-group { display: flex; flex-direction: column; gap: 8px; }
+        .option-group label {
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        select, input[type="text"], input[type="password"] {
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        select:focus, input:focus {
+            border-color: #2563eb;
+        }
+        .btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 24px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
+        .progress-section {
+            display: none;
+            margin-top: 24px;
+        }
+        .progress-bar-bg {
+            background: #0f172a;
+            border-radius: 8px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #2563eb, #60a5fa);
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+        .progress-text {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-top: 8px;
+            text-align: center;
+        }
+        .results {
+            display: none;
+        }
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: #0f172a;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #334155;
+        }
+        .result-item .info { display: flex; align-items: center; gap: 12px; }
+        .result-item .icon-file { font-size: 28px; }
+        .result-item .name { font-weight: 600; }
+        .result-item .meta { color: #94a3b8; font-size: 13px; }
+        .download-btn {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .download-btn:hover { background: #047857; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        .stat .value { font-size: 28px; font-weight: 700; color: #60a5fa; }
+        .stat .label { color: #94a3b8; font-size: 12px; margin-top: 4px; text-transform: uppercase; }
+        .error {
+            background: #450a0a;
+            border: 1px solid #dc2626;
+            color: #fca5a5;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: none;
+        }
+        .api-key-section {
+            display: none;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">&#9881;</div>
+        <div>
+            <h1>HVAC Takeoff Scanner</h1>
+            <div class="subtitle">French to English PDF Translator for Mechanical Drawings</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>Upload French HVAC PDF</h2>
+            <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <div class="icon">&#128196;</div>
+                <p><strong>Click to browse</strong> or drag & drop your PDF here</p>
+                <p>Supports scanned and vector PDFs with French text</p>
+                <div class="filename" id="fileName"></div>
+            </div>
+            <input type="file" id="fileInput" accept=".pdf" style="display:none">
+
+            <div class="options">
+                <div class="option-group">
+                    <label>Translation Engine</label>
+                    <select id="engine" onchange="toggleApiKey()">
+                        <option value="google">Google Translate (Free)</option>
+                        <option value="claude">Claude AI - Text Layer (Better HVAC terms)</option>
+                        <option value="claude_vision">Claude AI - Vision (All text, most accurate)</option>
+                    </select>
+                    <div id="visionNote" style="display:none; color: #fbbf24; font-size: 12px; margin-top: 6px;">
+                        Vision mode reads every page as an image — catches text in images, stamps, and drawings. ~$0.02-0.05/page.
+                    </div>
+                </div>
+                <div class="option-group">
+                    <label>Output Format</label>
+                    <select id="format">
+                        <option value="both">PDF + Word Document</option>
+                        <option value="pdf">PDF Only</option>
+                        <option value="docx">Word Document Only</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="api-key-section" id="apiKeySection">
+                <div class="option-group">
+                    <label>Anthropic API Key</label>
+                    <input type="password" id="apiKey" placeholder="sk-ant-..." value="">
+                </div>
+            </div>
+
+            <button class="btn" id="translateBtn" onclick="startTranslation()" disabled>
+                Translate PDF
+            </button>
+
+            <div class="progress-section" id="progressSection">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <div class="progress-text" id="progressText">Starting translation...</div>
+            </div>
+
+            <div class="error" id="errorBox"></div>
+        </div>
+
+        <div class="card results" id="resultsCard">
+            <h2>Translation Complete</h2>
+            <div class="stats" id="statsGrid">
+                <div class="stat">
+                    <div class="value" id="statPages">0</div>
+                    <div class="label">Pages</div>
+                </div>
+                <div class="stat">
+                    <div class="value" id="statTranslated">0</div>
+                    <div class="label">Texts Translated</div>
+                </div>
+                <div class="stat">
+                    <div class="value" id="statTotal">0</div>
+                    <div class="label">Total Text Segments</div>
+                </div>
+                <div class="stat" id="statVisionBox" style="display:none;">
+                    <div class="value" id="statVision">0</div>
+                    <div class="label">Vision Detected</div>
+                </div>
+                <div class="stat" id="statImageOnlyBox" style="display:none;">
+                    <div class="value" id="statImageOnly">0</div>
+                    <div class="label">Image-Only Texts</div>
+                </div>
+            </div>
+            <div id="downloadLinks"></div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        let selectedFile = null;
+
+        // Drag and drop
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files[0]?.type === 'application/pdf') {
+                selectedFile = e.dataTransfer.files[0];
+                updateFileName();
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            selectedFile = fileInput.files[0];
+            updateFileName();
+        });
+
+        function updateFileName() {
+            if (selectedFile) {
+                document.getElementById('fileName').textContent = selectedFile.name;
+                document.getElementById('translateBtn').disabled = false;
+            }
+        }
+
+        function toggleApiKey() {
+            const engine = document.getElementById('engine').value;
+            const section = document.getElementById('apiKeySection');
+            const visionNote = document.getElementById('visionNote');
+            section.style.display = (engine === 'claude' || engine === 'claude_vision') ? 'block' : 'none';
+            visionNote.style.display = engine === 'claude_vision' ? 'block' : 'none';
+        }
+
+        function startTranslation() {
+            if (!selectedFile) return;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('engine', document.getElementById('engine').value);
+            formData.append('format', document.getElementById('format').value);
+            formData.append('api_key', document.getElementById('apiKey').value);
+
+            const btn = document.getElementById('translateBtn');
+            const progress = document.getElementById('progressSection');
+            const errorBox = document.getElementById('errorBox');
+            const results = document.getElementById('resultsCard');
+
+            btn.disabled = true;
+            btn.textContent = 'Translating...';
+            progress.style.display = 'block';
+            errorBox.style.display = 'none';
+            results.style.display = 'none';
+
+            // Poll progress
+            const pollInterval = setInterval(() => {
+                fetch('/progress')
+                    .then(r => r.json())
+                    .then(data => {
+                        const pct = data.total > 0 ? (data.current / data.total * 100) : 0;
+                        document.getElementById('progressBar').style.width = pct + '%';
+                        document.getElementById('progressText').textContent = data.message;
+                    }).catch(() => {});
+            }, 500);
+
+            fetch('/translate', { method: 'POST', body: formData, signal: AbortSignal.timeout(600000) })
+                .then(r => {
+                    if (!r.ok) throw new Error('Server error: ' + r.status);
+                    return r.json();
+                })
+                .then(data => {
+                    clearInterval(pollInterval);
+                    if (data.error) {
+                        errorBox.textContent = data.error;
+                        errorBox.style.display = 'block';
+                        btn.disabled = false;
+                        btn.textContent = 'Translate PDF';
+                        return;
+                    }
+
+                    // Show results
+                    document.getElementById('progressBar').style.width = '100%';
+                    document.getElementById('progressText').textContent = 'Done!';
+
+                    document.getElementById('statPages').textContent = data.pages;
+                    document.getElementById('statTranslated').textContent = data.texts_translated;
+                    document.getElementById('statTotal').textContent = data.total_texts;
+
+                    // Show vision stats if vision was used
+                    if (data.vision_texts_found > 0) {
+                        document.getElementById('statVision').textContent = data.vision_texts_found;
+                        document.getElementById('statVisionBox').style.display = '';
+                        document.getElementById('statImageOnly').textContent = data.image_only_texts;
+                        document.getElementById('statImageOnlyBox').style.display = '';
+                        document.getElementById('statsGrid').style.gridTemplateColumns = 'repeat(5, 1fr)';
+                    } else {
+                        document.getElementById('statVisionBox').style.display = 'none';
+                        document.getElementById('statImageOnlyBox').style.display = 'none';
+                        document.getElementById('statsGrid').style.gridTemplateColumns = 'repeat(3, 1fr)';
+                    }
+
+                    let links = '';
+                    if (data.pdf_path) {
+                        links += `<div class="result-item">
+                            <div class="info">
+                                <div class="icon-file">&#128196;</div>
+                                <div><div class="name">Translated PDF</div>
+                                <div class="meta">${data.pdf_filename}</div></div>
+                            </div>
+                            <a href="/download/${data.pdf_filename}" class="download-btn">Download PDF</a>
+                        </div>`;
+                    }
+                    if (data.docx_path) {
+                        links += `<div class="result-item">
+                            <div class="info">
+                                <div class="icon-file">&#128209;</div>
+                                <div><div class="name">Translated Word Document</div>
+                                <div class="meta">${data.docx_filename}</div></div>
+                            </div>
+                            <a href="/download/${data.docx_filename}" class="download-btn">Download DOCX</a>
+                        </div>`;
+                    }
+                    document.getElementById('downloadLinks').innerHTML = links;
+                    results.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'Translate Another PDF';
+                })
+                .catch(err => {
+                    clearInterval(pollInterval);
+                    errorBox.textContent = err.name === 'TimeoutError'
+                        ? 'Translation timed out. Try a smaller PDF or try again.'
+                        : 'Translation failed: ' + err.message + '. The server may have timed out — try a smaller PDF.';
+                    errorBox.style.display = 'block';
+                    btn.disabled = false;
+                    btn.textContent = 'Translate PDF';
+                });
+        }
+    </script>
+</body>
+</html>
