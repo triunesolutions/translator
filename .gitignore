@@ -1,0 +1,7 @@
+__pycache__/
+output/
+uploads/
+*.png
+*.pyc
+.env
+node_modules/
